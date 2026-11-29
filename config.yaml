@@ -33,3 +33,9 @@ binario:
   #   par fácil:   classe_0: ["Trouser"]  classe_1: ["Bag"]
   #   composição:  classe_0: ["T-shirt/top", "Pullover", "Coat", "Shirt"]
   #                classe_1: ["Sandal", "Sneaker", "Ankle boot"]
+
+hog:
+  orientations: 9
+  pixels_per_cell: 7
+  cells_per_block: 2
+  neuronios: [256, 128]    # camadas densas escondidas
