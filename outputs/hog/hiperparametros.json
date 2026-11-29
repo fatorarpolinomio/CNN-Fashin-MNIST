@@ -27,8 +27,8 @@
     ]
   },
   "hog": {
-    "orientations": 9,
-    "pixels_per_cell": 7,
+    "orientations": 12,
+    "pixels_per_cell": 4,
     "cells_per_block": 2,
     "neuronios": [
       256,
@@ -36,7 +36,7 @@
     ]
   },
   "entrada": "hog",
-  "in_features": 324,
+  "in_features": 1728,
   "num_classes": 10,
   "dispositivo": "cpu",
   "inicializacao": "padrão do PyTorch para Linear"
