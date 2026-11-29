@@ -82,3 +82,18 @@ class NeuralNetwork(nn.Module):
         saida_bloco2 = self.bloco2(saida_bloco1)
         saida = self.classificador(saida_bloco2)
         return saida
+
+class HogNetwork(nn.Module):
+    def __init__(self, in_features, config, num_classes=10):
+        super().__init__()
+        n1, n2 = config["hog"]["neuronios"]
+        self.rede = nn.Sequential(
+            nn.Linear(in_features, n1),
+            nn.ReLU(),
+            nn.Linear(n1, n2),
+            nn.ReLU(),
+            nn.Linear(n2, num_classes), # logits, sem softmax (igual à CNN)
+        )
+
+    def foward(self, x):
+        return self.rede(x) # x: (N, D)
