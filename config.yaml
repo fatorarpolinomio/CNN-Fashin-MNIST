@@ -35,7 +35,7 @@ binario:
   #                classe_1: ["Sandal", "Sneaker", "Ankle boot"]
 
 hog:
-  orientations: 9
-  pixels_per_cell: 7
+  orientations: 12
+  pixels_per_cell: 4
   cells_per_block: 2
   neuronios: [256, 128]    # camadas densas escondidas
