@@ -60,4 +60,4 @@ utils.save_json(
 )
 
 # 7) Avaliação no teste com os pesos finais salvos (saidas_teste.csv e matriz_confusao.png)
-# evaluate.avaliar_experimento(saida, device)
+evaluate.avaliar_experimento(saida, device)
