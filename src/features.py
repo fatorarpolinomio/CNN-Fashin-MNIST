@@ -28,3 +28,28 @@ def extrair_hog(images, orientations, pixels_per_cell, cells_per_block):
         for img in tqdm(images, desc="HOG")
     ]
     return np.stack(vetores).astype(np.float32)
+
+def criar_datasets_hog(config, base_train, base_test, train_sub, val_sub):
+
+    # Buscando hiperparâmetros do config.yaml
+    args = (
+        config["hog"]["orientations"],
+        config["hog"]["pixels_per_cell"],
+        config["hog"]["cells_per_block"]
+    )
+
+    # Definindo variáveis X de treino e teste, criando tensores a partir dos "numpy.ndarray"
+    X_train = torch.from_numpy(extrair_hog(base_train.data.numpy(), *args))
+    X_test = torch.from_numpy(extrair_hog(base_test.data.numpy(), *args))
+
+    # Definindo variáveis y de treino e teste, convertendo "data" em tensores
+    y_train = torch.as_tensor(base_train.targets)
+    y_test = torch.as_tensor(base_test.targets)
+
+    # índices da divisão da CNN
+    tr, va = train_sub.indices, val_sub.indices
+
+    # Retornando tupla
+    return (TensorDataset(X_train[tr], y_train[tr]),
+            TensorDataset(X_train[va], y_train[va]),
+            TensorDataset(X_test, y_test))
