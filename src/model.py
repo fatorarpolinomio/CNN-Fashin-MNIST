@@ -95,5 +95,5 @@ class HogNetwork(nn.Module):
             nn.Linear(n2, num_classes), # logits, sem softmax (igual à CNN)
         )
 
-    def foward(self, x):
+    def forward(self, x):
         return self.rede(x) # x: (N, D)
