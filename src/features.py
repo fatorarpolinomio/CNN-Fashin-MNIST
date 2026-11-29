@@ -53,3 +53,9 @@ def criar_datasets_hog(config, base_train, base_test, train_sub, val_sub):
     return (TensorDataset(X_train[tr], y_train[tr]),
             TensorDataset(X_train[va], y_train[va]),
             TensorDataset(X_test, y_test))
+
+def criar_dataset_teste_hog(config, base_test):
+    p = config["hog"]
+    X_test = torch.from_numpy(extrair_hog(
+        base_test.data.numpy(), p["orientations"], p["pixels_per_cell"], p["cells_per_block"]))
+    return TensorDataset(X_test, torch.as_tensor(base_test.targets))
