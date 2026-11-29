@@ -32,7 +32,8 @@ sys.path.append(str(Path(__file__).resolve().parent))
 import dataset
 import train
 import utils
-from model import NeuralNetwork
+import features
+from model import NeuralNetwork, HogNetwork
 
 
 # Nomes das classes
@@ -56,7 +57,7 @@ def nomes_das_classes(config, num_classes):
 # Carregamento do modelo e dos dados de teste
 
 def carregar_modelo(pasta, device):
-    """Reconstrói a CNN a partir de hiperparametros.json e carrega pesos_finais.pt """
+    """Reconstrói a CNN ou o HOG a partir de hiperparametros.json e carrega pesos_finais.pt """
     pasta = Path(pasta)
     caminho_hiper = pasta / utils.HIPERPARAMETROS_JSON
     caminho_pesos = pasta / utils.PESOS_FINAIS_PT
@@ -71,7 +72,11 @@ def carregar_modelo(pasta, device):
     if "num_classes" not in config:
         raise ValueError(f"{caminho_hiper} não tem a chave 'num_classes'")
 
-    modelo = NeuralNetwork(config, num_classes=config["num_classes"]).to(device)
+    if config.get("entrada") == "hog":
+        modelo = HogNetwork(config["in_features"], config,
+                            num_classes=config["num_classes"]).to(device)
+    else:
+        modelo = NeuralNetwork(config, num_classes=config["num_classes"]).to(device)
 
     # map_location leva os pesos para o dispositivo atual (um .pt salvo na GPU abre na CPU);
     # weights_only=True carrega só tensores, sem executar código arbitrário do arquivo
