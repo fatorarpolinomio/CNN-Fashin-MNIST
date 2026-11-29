@@ -104,12 +104,18 @@ def carregar_teste(config, num_classes):
     então não depende da seed. Na tarefa binária aplicamos o mesmo filtro do treino
     (par de classes lido do hiperparametros.json) e shuffle=False mantém a ordem fixa.
     """
-    _, test_data = dataset.load_fashionMNIST(config["seed"])
+    _, base_test = dataset.load_fashionMNIST(config["seed"])
+
+    if config.get("entrada") == "hog":
+        if num_classes == 2:
+            raise NotImplementedError("a variação HOG só está implementada para o multiclasse")
+        test_data = features.criar_dataset_teste_hog(config, base_test)
+    else:
+        test_data = base_test
 
     if num_classes == 2:
         test_data = dataset.filter_binary_classes(
-            test_data, config["binario"]["classe_0"], config["binario"]["classe_1"]
-        )
+            test_data, config["binario"]["classe_0"], config["binario"]["classe_1"])
 
     test_dl = DataLoader(test_data, batch_size=config["dados"]["batch_size"], shuffle=False)
     return test_dl, indices_originais(test_data)
