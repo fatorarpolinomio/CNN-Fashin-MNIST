@@ -334,7 +334,8 @@ def avaliar_experimento(pasta, device=None):
 
     utils.save_csv(montar_saidas_teste(indices, logits, rotulos, nomes), pasta / utils.SAIDAS_TESTE_CSV)
 
-    titulo = "Matriz de confusão (teste): " + ("multiclasse" if num_classes > 2 else "binária")
+    sufixo = " (HOG)" if config.get("entrada") == "hog" else ""
+    titulo = "Matriz de confusão (teste): " + ("multiclasse" if num_classes > 2 else "binária") + sufixo
     salvar_matriz_confusao(resultado["matriz"], nomes, pasta / utils.MATRIZ_CONFUSAO_PNG, titulo)
 
     imprimir_resumo(pasta, device, resultado)
