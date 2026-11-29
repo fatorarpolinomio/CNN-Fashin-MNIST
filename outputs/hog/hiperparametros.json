@@ -1,0 +1,43 @@
+{
+  "seed": 42,
+  "dados": {
+    "batch_size": 64
+  },
+  "modelo": {
+    "filtros_bloco1": 32,
+    "filtros_bloco2": 64,
+    "neuronios_densa": 128
+  },
+  "treino": {
+    "otimizador": "adam",
+    "lr": 0.001,
+    "epocas": 20
+  },
+  "parada": {
+    "patience": 3,
+    "delta": 0,
+    "verbose": true
+  },
+  "binario": {
+    "classe_0": [
+      "T-shirt/top"
+    ],
+    "classe_1": [
+      "Shirt"
+    ]
+  },
+  "hog": {
+    "orientations": 9,
+    "pixels_per_cell": 7,
+    "cells_per_block": 2,
+    "neuronios": [
+      256,
+      128
+    ]
+  },
+  "entrada": "hog",
+  "in_features": 324,
+  "num_classes": 10,
+  "dispositivo": "cpu",
+  "inicializacao": "padrão do PyTorch para Linear"
+}
