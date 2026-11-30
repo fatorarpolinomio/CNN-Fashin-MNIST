@@ -109,6 +109,10 @@ def validate_config(config):
         if not _eh_inteiro(valor) or valor < 1:
             raise ValueError(f"modelo.{chave} deve ser um inteiro >= 1, mas recebeu {valor!r}")
 
+    num_blocos = modelo.get("num_blocos", 2)   # opcional, sem a chave vale 2 (rede original)
+    if not _eh_inteiro(num_blocos) or num_blocos not in (1, 2, 3):
+        raise ValueError(f"modelo.num_blocos deve ser 1, 2 ou 3, mas recebeu {num_blocos!r}")
+
     parada = config["parada"]
 
     patience = parada.get("patience")

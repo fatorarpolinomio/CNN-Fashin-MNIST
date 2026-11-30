@@ -41,6 +41,7 @@ def get_transform():
 
     return transform
 
+# Função para dividir o dataset 
 def split_train_val(training_data, seed):
 
     # Definindo seed

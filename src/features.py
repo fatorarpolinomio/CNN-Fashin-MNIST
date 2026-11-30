@@ -29,8 +29,10 @@ def extrair_hog(images, orientations, pixels_per_cell, cells_per_block):
     ]
     return np.stack(vetores).astype(np.float32)
 
-def criar_datasets_hog(config, base_train, base_test, train_sub, val_sub):
+# Funções para criar datasets a partir de imagens e descritores HOG
 
+def criar_datasets_hog(config, base_train, base_test, train_sub, val_sub):
+    
     # Buscando hiperparâmetros do config.yaml
     args = (
         config["hog"]["orientations"],

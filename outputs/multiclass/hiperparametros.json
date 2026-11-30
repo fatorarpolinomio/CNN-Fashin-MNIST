@@ -6,7 +6,8 @@
   "modelo": {
     "filtros_bloco1": 32,
     "filtros_bloco2": 64,
-    "neuronios_densa": 128
+    "neuronios_densa": 128,
+    "num_blocos": 2
   },
   "treino": {
     "otimizador": "adam",
@@ -24,6 +25,15 @@
     ],
     "classe_1": [
       "Shirt"
+    ]
+  },
+  "hog": {
+    "orientations": 12,
+    "pixels_per_cell": 4,
+    "cells_per_block": 2,
+    "neuronios": [
+      256,
+      128
     ]
   },
   "num_classes": 10,

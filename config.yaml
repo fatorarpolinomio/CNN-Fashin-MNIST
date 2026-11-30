@@ -7,9 +7,10 @@ modelo:
   filtros_bloco1: 32
   filtros_bloco2: 64
   neuronios_densa: 128
+  num_blocos: 2             # blocos de convolução + pooling (1, 2 ou 3)
 
 # Hiperparâmetros de treino (valem para os três experimentos)
-# Valores *provisórios* de partida:
+# Valores já definitivos:
 treino:
   otimizador: adam   # "adam" ou "sgd" (em minúsculas)
   lr: 0.001          # taxa de aprendizado

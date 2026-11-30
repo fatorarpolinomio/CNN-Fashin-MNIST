@@ -84,12 +84,12 @@ As saídas completas desta rodada estão no anexo, no fim do documento.
 
 #### Rodada 2: configuração final (filtros 32/64, teto de 20 épocas)
 
-| Par | Épocas (rodadas / melhor) | Acur. val. | Perda val. | Δ val. (pp) | Acur. teste | Decisão |
-|-----|---------------------------|------------|------------|-------------|-------------|---------|
-| T-shirt/top vs Shirt | 11 / 8 | 88,32% | 0,2655 | +0,75 | 88,60% | Final |
-| Pullover vs Shirt | 11 / 8 | 93,46% | 0,1580 | +0,60 | 91,95% | Final |
-| Dress vs Coat | 11 / 8 | 96,77% | 0,0788 | +0,89 | 97,20% | Final |
-| Sneaker vs Sandal | 10 / 7 | 99,03% | 0,0347 | +0,41 | 98,70% | Final |
+| Par | Épocas (rodadas / melhor) | Acur. val. | Perda val. | Δ val. (pp) | Acur. teste | Tempo (s) | Decisão |
+|-----|---------------------------|------------|------------|-------------|-------------|-----------|---------|
+| T-shirt/top vs Shirt | 11 / 8 | 88,32% | 0,2655 | +0,75 | 88,60% | 92,48 |Final |
+| Pullover vs Shirt | 11 / 8 | 93,46% | 0,1580 | +0,60 | 91,95% | 105,05 | Final |
+| Dress vs Coat | 11 / 8 | 96,77% | 0,0788 | +0,89 | 97,20% | 89,56 | Final |
+| Sneaker vs Sandal | 10 / 7 | 99,03% | 0,0347 | +0,41 | 98,70% | 88,03 | Final |
 
 **Escolha da rodada:** Rodada 2, que é a configuração final do `config.yaml`.
 
