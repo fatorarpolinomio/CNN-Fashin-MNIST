@@ -6,7 +6,8 @@
   "modelo": {
     "filtros_bloco1": 32,
     "filtros_bloco2": 64,
-    "neuronios_densa": 128
+    "neuronios_densa": 128,
+    "num_blocos": 2
   },
   "treino": {
     "otimizador": "adam",

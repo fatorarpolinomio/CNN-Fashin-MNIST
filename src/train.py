@@ -10,6 +10,8 @@ train.py: lógica de treinamento (laço de épocas, função de erro, otimizador
 
 import torch
 import copy
+import platform
+import time
 from tqdm import tqdm
 
 # Classe para implementar a parada antecipada
@@ -57,6 +59,47 @@ def get_device_for_training():
     device = torch.accelerator.current_accelerator().type if torch.accelerator.is_available() else "cpu"
     print(f"Usando o dispositivo: {device}")
     return device
+
+
+def _synchronize_device(device):
+    """Aguarda operações assíncronas do acelerador antes de medir o tempo."""
+    device_obj = torch.device(device)
+    if device_obj.type == "cuda":
+        torch.cuda.synchronize(device_obj)
+    elif device_obj.type in ("mps", "xpu", "mtia"):
+        backend = getattr(torch, device_obj.type, None)
+        synchronize = getattr(backend, "synchronize", None)
+        if callable(synchronize):
+            synchronize() if device_obj.type == "mps" else synchronize(device_obj)
+
+
+def _describe_device(device):
+    """Retorna um identificador mais informativo do hardware utilizado."""
+    device_obj = torch.device(device)
+    if device_obj.type == "cuda":
+        return f"cuda: {torch.cuda.get_device_name(device_obj)}"
+    if device_obj.type == "xpu" and hasattr(torch, "xpu"):
+        try:
+            return f"xpu: {torch.xpu.get_device_name(device_obj)}"
+        except (AttributeError, RuntimeError):
+            return str(device_obj)
+    if device_obj.type == "mps":
+        return "mps (Apple Metal)"
+    if device_obj.type == "cpu":
+        nome = platform.processor()
+        if not nome and platform.system() == "Linux":
+            try:
+                with open("/proc/cpuinfo", encoding="utf-8") as arquivo:
+                    for linha in arquivo:
+                        if linha.lower().startswith(("model name", "hardware")):
+                            nome = linha.split(":", 1)[-1].strip()
+                            if nome:
+                                break
+            except OSError:
+                pass
+        nome = nome or platform.machine() or "CPU"
+        return f"cpu ({nome})"
+    return str(device_obj)
 
 # Laço de repetição para treinamento
 def train_loop(train_dataloader, model, loss_function, optimizer, device):
@@ -151,6 +194,11 @@ def model_training(
     # Definindo lista de histórico
     historico = []
 
+    # Mede o tempo de treinamento + validação; sincroniza aceleradores para
+    # contabilizar também operações CUDA/MPS/XPU executadas de forma assíncrona.
+    _synchronize_device(device)
+    inicio_treinamento = time.perf_counter()
+
     for t in range(epochs):
         print(f"Época {t+1}/{epochs}\n-------------------")
         loss_treino, acc_treino = train_loop(train_dataloader, model, loss_function, optimizer, device)
@@ -176,6 +224,19 @@ def model_training(
         print("Restaurando os pesos da melhor época")
         model.load_state_dict(early_stopping.best_state)
 
+    _synchronize_device(device)
+    tempo_treinamento_s = time.perf_counter() - inicio_treinamento
+    dispositivo = _describe_device(device)
+
+    # O histórico é salvo pelo script de execução em erro_por_iteracao.csv.
+    # Repetir os metadados em cada linha mantém a estrutura compatível com save_csv.
+    for registro in historico:
+        registro["tempo_treinamento_s"] = tempo_treinamento_s
+        registro["dispositivo"] = dispositivo
+
+    print(f"Tempo de treinamento (treino + validação): {tempo_treinamento_s:.2f} s | dispositivo: {dispositivo}")
+
+    
     test_loop(test_dataloader, model, loss_function, device)
     print("Finalizado!")
 
