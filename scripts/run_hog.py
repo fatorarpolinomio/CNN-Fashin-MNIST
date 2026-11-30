@@ -29,7 +29,7 @@ tr, va, te = features.criar_datasets_hog(config, base_train, base_test, train_su
 train_dl, val_dl, test_dl = dataset.create_dataloaders(config, tr, va, te)
 
 # 3) Modelo no dispositivo, função de perda e otimizador
-in_features = tr[0][0].shape[0] # tamanho do vetor HOG (324)
+in_features = tr[0][0].shape[0] # tamanho do vetor HOG 
 modelo = model.HogNetwork(in_features, config, num_classes=10).to(device)
 loss_function = nn.CrossEntropyLoss()
 
