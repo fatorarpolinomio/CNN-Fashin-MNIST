@@ -33,6 +33,7 @@ Percurso das dimensões para uma imagem de entrada: 1x28x28 -> (conv) 16x28x28 -
 - Operação para reduzir o tamanho dos tensores de saída a partir da seleção dos valores máximos dentre **janelas de pooling** de tamanho **3x3** `kernel_size=3`, que se deslocam de dois em dois valores de cada tensor `stride=2`;
 - Como o passo (2) é menor que a janela (3), janelas vizinhas se sobrepõem levemente (*overlapping pooling*, técnica usada, por exemplo, na AlexNet), de modo que nenhum pixel fica de fora do pooling. Uma alternativa comum seria janela 2x2 com stride 2, que levaria a 14x14 e depois 7x7 (Flatten de 32x7x7 = 1.568 valores). A comparação entre as duas configurações pode ser feita na seção de experimentos;
 - Reduz a resolução espacial (28x28 -> 13x13, pois `(28 - 3) / 2 + 1 = 13`), reduzindo custo computacional e conferindo invariância a pequenas translações.
+
 ### Segundo Bloco de Camadas
  
 1) **Convolução 2D sobre as saídas do bloco anterior**:
@@ -44,6 +45,7 @@ Percurso das dimensões para uma imagem de entrada: 1x28x28 -> (conv) 16x28x28 -
 - Mesmo que a saída do bloco1 já tenha passado por uma ReLU, a Conv2d do bloco2 realiza novas combinações lineares ponderadas por pesos treináveis (que podem ser negativos) e soma um viés (bias). Portanto, valores negativos voltam a surgir naturalmente e a nova ReLU garante que a composição entre os dois blocos continue sendo não linear.
 3) **MaxPool2D**
 - Reduz a resolução espacial (13x13 -> 6x6, pois `(13 - 3) / 2 + 1 = 6`), mais uma vez reduzindo custo computacional e conferindo invariância a pequenas translações.
+
 ### Classificador (Camadas Densas)
  
 1) **Flatten**
@@ -51,7 +53,7 @@ Percurso das dimensões para uma imagem de entrada: 1x28x28 -> (conv) 16x28x28 -
 - Assim, **f2 x 6 x 6 features** (1.152 com f2 = 32, ou seja, 32 x 6 x 6 = 1.152).
 2) **Linear**
 - Primeira camada densa oculta. Isso permite que a rede combine as 1.152 características locais em representações intermediárias de alto nível;
-- **out_features**: 128 -> valor intermediário entre as 1.152 entradas e as saídas finais. Oferece capacidade para combinar as características extraídas sem inflar demais a quantidade de parâmetros (esta camada concentra a maior parte deles, cerca de 147 mil). O valor ainda deve ser confirmado na seção de experimentos.
+- **out_features**: 128 → valor intermediário entre as 2.304 entradas e as saídas finais. Oferece capacidade para combinar as características extraídas sem aumentar excessivamente a quantidade de parâmetros. Essa camada concentra cerca de 295 mil parâmetros (2.304 × 128 pesos + 128 vieses).
 3) **ReLU**
 - Função de ativação para reintroduzir a não linearidade ao modelo, substituindo por zero os valores negativos que possam ter surgido.
 4) **Linear**

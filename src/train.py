@@ -16,9 +16,9 @@ from tqdm import tqdm
 class EarlyStopping:
     def __init__(self, model, patience=5, delta=0, verbose=False):
         self.model = model
-        self.patience = patience # paciência, definida por padrão como 5, mas é possível alterar
-        self.delta = delta # mudança mínima na perda
-        self.verbose = verbose # booleano para indicar presença ou não de print para debug
+        self.patience = patience # número de épocas consecutivas sem melhora antes de interromper o treino
+        self.delta = delta # melhoria mínima exigida na perda de validação
+        self.verbose = verbose # indica se mensagens adicionais de depuração serão exibidas
         self.best_loss = None
         self.best_state = None
         self.no_improvement_count = 0
@@ -45,7 +45,7 @@ class EarlyStopping:
                 if self.verbose:
                     print("Fazendo a parada antecipada, dado que melhorias não foram observadas")
 
-# otimizador do config
+# Cria o otimizador utilizando o tipo e a taxa de aprendizado definidos em config.yaml
 def build_optimizer(modelo, config):
     t = config["treino"]
     if t["otimizador"] == "adam":
@@ -99,6 +99,7 @@ def train_loop(train_dataloader, model, loss_function, optimizer, device):
 
     return loss_treino, acc_treino
 
+# Laço de repetição para teste
 def test_loop(test_dataloader, model, loss_function, device, imprimir=True):
 
     # Selecionando o modo de avaliação do modelo
@@ -127,7 +128,7 @@ def test_loop(test_dataloader, model, loss_function, device, imprimir=True):
     return test_loss, correct
 
 
-
+# Função principal de treinamento do modelo, com parada antecipada
 def model_training(
     model,
     train_dataloader,
@@ -142,7 +143,7 @@ def model_training(
     patience = config["parada"]["patience"] # Número de paciência
     delta = config["parada"]["delta"] # mudança mínima na perda
     verbose = config["parada"]["verbose"] # com ou sem print de depuração
-    epochs = config["treino"]["epocas"]
+    epochs = config["treino"]["epocas"] # número máximo de épocas de treinamento
 
     # Inicializando mecanismo de parada antecipada
     early_stopping = EarlyStopping(model, patience=patience, delta=delta, verbose=verbose)

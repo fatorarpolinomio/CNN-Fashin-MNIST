@@ -70,10 +70,10 @@ T1 muda só o teto de épocas. **A partir de T1, a base passa a ter 20 épocas**
 | ID | Alteração | Épocas (rodadas / melhor) | Acur. val. | Perda val. | Δ val. (pp) | Acur. teste | Decisão |
 |----|-----------|---------------------------|------------|------------|-------------|-------------|---------|
 | T0 | **Base inicial:** adam, lr 0.001, épocas 10, filtros 16/32, densa 128, lote 64 | 10 / 9 | 91,52% | 0,2344 | (base de T1) | 90,79% | Base |
-| T1 | **épocas** 10 → 20 | 14 / 11 | 91,84% | 0,2259 | +0,32% | 91,25% | |
-| T2 | **lr** 0.001 → 0.003 (épocas 20) | 7 / 4 | 90,85% | 0,2488| -0,99% (vs T1) | 90,56% | |
-| T3 | **lr** 0.001 → 0.0003 (épocas 20) | 20 / 18 | 91,15% | 0,2406 | -0,69% (vs T1) | 90,63% | |
-| T4 | **otimizador** adam → sgd, com **lr** 0.01 (épocas 20) | 15 / 12 | 91,65% | 0,2365 | -0,29% (vs T1) | 90,91% | |
+| T1 | **épocas** 10 → 20 | 14 / 11 | 91,84% | 0,2259 | +0,32 | 91,25% | Escolida |
+| T2 | **lr** 0.001 → 0.003 (épocas 20) | 7 / 4 | 90,85% | 0,2488| -0,99 (vs T1) | 90,56% | Descartada |
+| T3 | **lr** 0.001 → 0.0003 (épocas 20) | 20 / 18 | 91,15% | 0,2406 | -0,69 (vs T1) | 90,63% | Descartada |
+| T4 | **otimizador** adam → sgd, com **lr** 0.01 (épocas 20) | 15 / 12 | 91,65% | 0,2365 | -0,19 (vs T1) | 90,91% | Descartada |
 
 **Escolha da rodada (base da Rodada B):** T1
 
@@ -82,31 +82,29 @@ T1 muda só o teto de épocas. **A partir de T1, a base passa a ter 20 épocas**
 | ID | Alteração | Épocas (rodadas / melhor) | Acur. val. | Perda val. | Δ val. (pp) | Acur. teste | Decisão |
 |----|-----------|---------------------------|------------|------------|-------------|-------------|---------|
 | T1 | **Base:** melhor da Rodada A (T1) | 14 / 11 | 91,84% | 0,2259 | - | 91,25% | Base |
-| T5 | **densa** 128 → 64 | 15 / 12 | 91,79% | 0,2359 | -0,05% | 91,04% | |
-| T6 | **densa** 128 → 256 | 11 / 8 | 91,80% | 0,2267 | -0,04% | 91,51% | |
-| T7 | **filtros** 16/32 → 32/64 | 13 / 10 | 92,22% | 0,221 | +0,38% | 91,72%  | |
+| T5 | **densa** 128 → 64 | 15 / 12 | 91,79% | 0,2359 | -0,05 | 91,04% | Descartada |
+| T6 | **densa** 128 → 256 | 11 / 8 | 91,80% | 0,2267 | -0,04 | 91,51% | Descartada |
+| T7 | **filtros** 16/32 → 32/64 | 13 / 10 | 92,22% | 0,221 | +0,38 | 91,72%  | Escolhida |
 
 **Escolha da rodada (base da Rodada C):** T7
-
-> Se `filtros_bloco1`, `filtros_bloco2` ou `neuronios_densa` mudarem em relação a 16, 32 e 128, os números de `justificativas - rede neural.md` (1.152 valores no Flatten, cerca de 147 mil pesos, trecho "o valor ainda deve ser confirmado na seção de experimentos") precisam ser atualizados.
 
 #### Rodada C: tamanho do lote (opcional)
 
 | ID | Alteração | Épocas (rodadas / melhor) | Acur. val. | Perda val. | Δ val. (pp) | Acur. teste | Decisão |
 |----|-----------|---------------------------|------------|------------|-------------|-------------|---------|
 | T7 | **Base:** melhor da Rodada B (T7) | 13 / 10 | 92,22% | 0,221 | - | 91,72% | Base |
-| T8 | **lote** 64 → 128 | 12 / 9 | 91,95% | 0,2232 | -0,27 | 91,17% | |
+| T8 | **lote** 64 → 128 | 12 / 9 | 91,95% | 0,2232 | -0,27 | 91,17% | Descartada |
 
 **Escolha da rodada (base da Rodada D):** T7
 
 #### Rodada D: pooling (opcional)
 
-`justificativas - rede neural.md` adota MaxPool 3x3 com stride 2 e cita 2x2 com stride 2 como alternativa comum (resoluções 14x14 e 7x7; Flatten de 32 x 7 x 7 = 1.568). T9 compara as duas.
+`justificativas - rede neural.md` adota MaxPool 3x3 com stride 2 e cita 2x2 com stride 2 como alternativa comum (resoluções 14x14 e 7x7). T9 compara as duas.
 
 | ID | Alteração | Épocas (rodadas / melhor) | Acur. val. | Perda val. | Δ val. (pp) | Acur. teste | Decisão |
 |----|-----------|---------------------------|------------|------------|-------------|-------------|---------|
-| T7 | **Base:** melhor da Rodada C (PREENCHER o ID) | 13 / 10 | 92,22% | 0,221 | - | 91,72% | Base |
-| T9 | **pooling** 3x3 / 2 → 2x2 / 2 | 8 / 5 | 91,70% | 0,2328 | -0,52% | 90,91% | |
+| T7 | **Base:** melhor da Rodada C (T7) | 13 / 10 | 92,22% | 0,221 | - | 91,72% | Base |
+| T9 | **pooling** 3x3 / 2 → 2x2 / 2 | 8 / 5 | 91,70% | 0,2328 | -0,52 | 90,91% | Descartada |
 
 **Escolha da rodada:** T7
 
@@ -125,7 +123,7 @@ PREENCHER (em 2 ou 3 frases: o que mais influenciou o resultado, o que quase nã
 |----------------|-------------|
 | Otimizador | adam |
 | Taxa de aprendizado | 0.001 |
-| Épocas (teto) e parada antecipada | 13 / 10 |
+| Épocas (teto) e parada antecipada | 20 / 10 |
 | Filtros (bloco 1 / bloco 2) | 32/64 |
 | Neurônios da camada densa | 128 | 
 | Tamanho do lote | 64 |

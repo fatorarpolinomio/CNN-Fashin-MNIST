@@ -83,6 +83,7 @@ class NeuralNetwork(nn.Module):
         saida = self.classificador(saida_bloco2)
         return saida
 
+# Definindo a rede neural para o HOG
 class HogNetwork(nn.Module):
     def __init__(self, in_features, config, num_classes=10):
         super().__init__()

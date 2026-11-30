@@ -33,12 +33,6 @@ loss_function = nn.CrossEntropyLoss()
 
 optimizer = train.build_optimizer(modelo, config)
 
-#lr = config["treino"]["lr"]
-#if config["treino"]["otimizador"] == "adam":
-#    optimizer = torch.optim.Adam(modelo.parameters(), lr=lr)
-#else:
-#    optimizer = torch.optim.SGD(modelo.parameters(), lr=lr)
-
 # 4) Pesos iniciais, antes de treinar
 utils.save_weights(modelo, saida / utils.PESOS_INICIAIS_PT)
 
