@@ -6,7 +6,7 @@ Integrantes:
     Willian Jefferson Farias, Nro. USP: 15642665
 
 evaluate.py: avaliação no conjunto de teste a partir dos pesos finais salvos
-(saidas_teste.csv, acurácia, precisão, recall, F1 e matriz_confusao.png).
+(saidas_teste.csv, acurácia, precisão, recall, F1, matriz_confusao.png e, no binário, roc_curva.png).
 
 Uso (a partir da raiz do projeto):
     python src/evaluate.py outputs/multiclass
@@ -23,7 +23,8 @@ from pathlib import Path
 import numpy as np
 import torch
 from matplotlib.figure import Figure
-from sklearn.metrics import accuracy_score, confusion_matrix, precision_recall_fscore_support
+from sklearn.metrics import (accuracy_score, confusion_matrix, precision_recall_fscore_support,
+                             roc_auc_score, roc_curve)
 from torch.utils.data import DataLoader
 
 # A linha abaixo permite rodar `python src/evaluate.py` de qualquer pasta
@@ -274,6 +275,76 @@ def salvar_matriz_confusao(matriz, nomes, caminho, titulo="Matriz de confusão (
     return caminho
 
 
+# Curva ROC (tarefa binária)
+
+def pontuacao_classe_positiva(logits):
+    """Pontuação usada na ROC: logit_1 - logit_0 (a classe positiva é a de rótulo 1).
+
+    É uma função crescente de prob_1 (o softmax de 2 classes vira uma sigmoide dessa diferença),
+    então ordena os exemplos igual à probabilidade, mas sem saturar em 0 ou 1.
+    A previsão da rede (argmax) equivale a pontuação > 0.
+    """
+    logits = np.asarray(logits, dtype=np.float64)
+    if logits.ndim != 2 or logits.shape[1] != 2:
+        raise ValueError(f"a ROC binária precisa de logits com 2 colunas, mas recebeu formato {logits.shape}")
+    return logits[:, 1] - logits[:, 0]
+
+def calcular_roc(rotulos, pontuacoes):
+    """Calcula a curva ROC e a AUC. Devolve (fpr, tpr, auc).
+
+    - TPR (recall da classe 1) = VP / (VP + FN); FPR = FP / (FP + VN).
+    - Cada ponto da curva é um limiar de decisão diferente sobre a pontuação.
+    - AUC: probabilidade de um exemplo da classe 1 receber pontuação maior que um da classe 0
+      (0,5 = chute; 1,0 = separação perfeita).
+    """
+    rotulos = np.asarray(rotulos)
+    if len(np.unique(rotulos)) < 2:
+        raise ValueError("a ROC precisa de exemplos das duas classes no teste")
+    fpr, tpr, _ = roc_curve(rotulos, pontuacoes)
+    return fpr, tpr, float(roc_auc_score(rotulos, pontuacoes))
+
+def ponto_de_operacao(matriz):
+    """(FPR, TPR) da rede com o limiar usado na previsão (argmax), a partir da matriz de confusão 2x2.
+
+    É o ponto da curva que corresponde à matriz de confusão e às métricas já reportadas.
+    """
+    matriz = np.asarray(matriz)
+    vn, fp = matriz[0]
+    fn, vp = matriz[1]
+    fpr = fp / (fp + vn) if (fp + vn) else 0.0
+    tpr = vp / (vp + fn) if (vp + fn) else 0.0
+    return float(fpr), float(tpr)
+
+def salvar_curva_roc(fpr, tpr, auc, caminho, nomes, titulo="Curva ROC (teste)", ponto=None):
+    """Desenha a curva ROC (com a diagonal do chute e, se informado, o ponto de operação) e salva em PNG.
+
+    nomes: [classe 0, classe 1]; a classe 1 é a positiva. Devolve o caminho.
+    Usa a classe Figure do matplotlib direto, sem pyplot.
+    """
+    fig = Figure(figsize=(5.5, 5.5), layout="constrained")
+    ax = fig.subplots()
+
+    ax.plot(fpr, tpr, color="tab:blue", linewidth=2, label=f"CNN (AUC = {auc:.4f})")
+    ax.plot([0, 1], [0, 1], linestyle="--", color="gray", label="Chute (AUC = 0,5)")
+    if ponto is not None:
+        ax.plot(*ponto, marker="o", color="tab:red", linestyle="none",
+                label=f"Limiar da previsão (FPR {ponto[0]:.3f}, TPR {ponto[1]:.3f})")
+
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1.02)
+    ax.set_aspect("equal", adjustable="box")
+    ax.set_xlabel(f"Taxa de falsos positivos (classe real {nomes[0]} prevista como {nomes[1]})")
+    ax.set_ylabel(f"Taxa de verdadeiros positivos (recall de {nomes[1]})")
+    ax.set_title(titulo)
+    ax.grid(alpha=0.3)
+    ax.legend(loc="lower right", fontsize=8)
+
+    caminho = Path(caminho)
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(caminho, dpi=150)
+    return caminho
+
+
 # Resumo no console
 
 def imprimir_resumo(pasta, device, resultado):
@@ -301,6 +372,9 @@ def imprimir_resumo(pasta, device, resultado):
     m = resultado["macro"]
     print(f"{'Média macro':<{largura}}  {m['precisao']:>9.4f}  {m['recall']:>9.4f}  "
           f"{m['f1']:>9.4f}  {resultado['total']:>8d}")
+
+    if "auc" in resultado:
+        print(f"\nAUC (curva ROC, classe positiva '{nomes[1]}'): {resultado['auc']:.4f}")
 
     confusao = maior_confusao(resultado["matriz"], nomes)
     if confusao is None:
@@ -338,8 +412,17 @@ def avaliar_experimento(pasta, device=None):
     titulo = "Matriz de confusão (teste): " + ("multiclasse" if num_classes > 2 else "binária") + sufixo
     salvar_matriz_confusao(resultado["matriz"], nomes, pasta / utils.MATRIZ_CONFUSAO_PNG, titulo)
 
+    saidas = [utils.SAIDAS_TESTE_CSV, utils.MATRIZ_CONFUSAO_PNG]
+    if num_classes == 2:
+        fpr, tpr, auc = calcular_roc(rotulos, pontuacao_classe_positiva(logits))
+        resultado["auc"] = auc
+        salvar_curva_roc(fpr, tpr, auc, pasta / utils.ROC_CURVA_PNG, nomes,
+                         "Curva ROC (teste): " + " vs ".join(nomes),
+                         ponto=ponto_de_operacao(resultado["matriz"]))
+        saidas.append(utils.ROC_CURVA_PNG)
+
     imprimir_resumo(pasta, device, resultado)
-    print(f"\nSaídas salvas em: {pasta} ({utils.SAIDAS_TESTE_CSV}, {utils.MATRIZ_CONFUSAO_PNG})")
+    print(f"\nSaídas salvas em: {pasta} ({', '.join(saidas)})")
 
     return resultado
 

@@ -36,6 +36,7 @@ PESOS_FINAIS_PT = "pesos_finais.pt"                # pesos após o treinamento
 ERRO_POR_ITERACAO_CSV = "erro_por_iteracao.csv"    # erro a cada iteração/época
 SAIDAS_TESTE_CSV = "saidas_teste.csv"              # saída da rede para cada dado de teste
 MATRIZ_CONFUSAO_PNG = "matriz_confusao.png"        # matriz de confusão do teste
+ROC_CURVA_PNG = "roc_curva.png"                    # curva ROC do teste (só na tarefa binária)
 
 
 # Semente
@@ -49,7 +50,7 @@ def fix_seed(seed):
     """
     random.seed(seed)
     np.random.seed(seed)
-    torch.manual_seed(seed) 
+    torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)  # não faz nada se não houver GPU
     torch.backends.cudnn.deterministic = True  # comente se quiser velocidade
     torch.backends.cudnn.benchmark = False

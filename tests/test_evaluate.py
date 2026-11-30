@@ -239,6 +239,58 @@ def test_carregar_modelo_sem_arquivos_da_erro_claro():
     raise AssertionError("pasta sem pesos deveria levantar FileNotFoundError")
 
 
+# Curva ROC (binária)
+
+# 6 exemplos, pontuações já ordenadas: a classe 1 recebe as 3 maiores, menos um cruzamento (0,4 x 0,5)
+ROC_ROTULOS = np.array([0, 0, 0, 1, 1, 1])
+ROC_PONTUACOES = np.array([0.1, 0.2, 0.5, 0.4, 0.6, 0.9])
+
+def test_pontuacao_classe_positiva_e_diferenca_dos_logits():
+    logits = np.array([[2.0, -1.0], [0.5, 3.5]])
+    assert evaluate.pontuacao_classe_positiva(logits).tolist() == [-3.0, 3.0]
+
+def test_pontuacao_classe_positiva_exige_duas_colunas():
+    try:
+        evaluate.pontuacao_classe_positiva(np.zeros((4, 3)))
+    except ValueError as erro:
+        assert "2 colunas" in str(erro)
+        return
+    raise AssertionError("logits com 3 colunas deveriam levantar ValueError")
+
+def test_roc_auc_calculada_a_mao():
+    # pares (classe 1, classe 0) em que a classe 1 pontua mais: 8 de 9
+    fpr, tpr, auc = evaluate.calcular_roc(ROC_ROTULOS, ROC_PONTUACOES)
+    assert aprox(auc, 8 / 9)
+    assert fpr[0] == 0 and tpr[0] == 0 and fpr[-1] == 1 and tpr[-1] == 1
+    assert np.all(np.diff(fpr) >= 0) and np.all(np.diff(tpr) >= 0)
+
+def test_roc_separacao_perfeita_e_inversa():
+    rotulos = np.array([0, 0, 1, 1])
+    assert aprox(evaluate.calcular_roc(rotulos, np.array([0.1, 0.2, 0.8, 0.9]))[2], 1.0)
+    assert aprox(evaluate.calcular_roc(rotulos, np.array([0.9, 0.8, 0.2, 0.1]))[2], 0.0)
+
+def test_roc_com_uma_classe_so_da_erro_claro():
+    try:
+        evaluate.calcular_roc(np.array([1, 1, 1]), np.array([0.1, 0.2, 0.3]))
+    except ValueError as erro:
+        assert "duas classes" in str(erro)
+        return
+    raise AssertionError("teste com uma classe só deveria levantar ValueError")
+
+def test_ponto_de_operacao_bate_com_a_matriz():
+    # [[VN, FP], [FN, VP]] = [[875, 125], [103, 897]]
+    fpr, tpr = evaluate.ponto_de_operacao(np.array([[875, 125], [103, 897]]))
+    assert aprox(fpr, 0.125) and aprox(tpr, 0.897)
+
+def test_curva_roc_gera_png():
+    fpr, tpr, auc = evaluate.calcular_roc(ROC_ROTULOS, ROC_PONTUACOES)
+    with tempfile.TemporaryDirectory() as tmp:
+        caminho = evaluate.salvar_curva_roc(fpr, tpr, auc, Path(tmp) / "sub" / utils.ROC_CURVA_PNG,
+                                            ["A", "B"], ponto=(0.33, 0.67))
+        assert caminho.is_file()
+        assert caminho.read_bytes().startswith(PNG_ASSINATURA)
+
+
 if __name__ == "__main__":
     testes = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
     falhas = 0
