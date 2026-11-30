@@ -22,6 +22,8 @@ class NeuralNetwork(nn.Module):
         f1 = cfg["filtros_bloco1"] # Quantidade de filtros do primeiro bloco
         f2 = cfg["filtros_bloco2"] # Quantidade de filtros do segundo bloco
         n_densa = cfg["neuronios_densa"] # Quantidade de neurônios da camada densa
+        n_blocos = cfg.get("num_blocos", 2) # Quantidade de blocos de convolução + pooling (1, 2 ou 3)
+
 
         self.bloco1 = nn.Sequential(
 
@@ -41,7 +43,7 @@ class NeuralNetwork(nn.Module):
             # MaxPool2D, reduzindo o tamanho dos tensores de saída. Saída: f1 x 13 x 13
             nn.MaxPool2d(kernel_size=3, stride=2)
         )
-        self.bloco2 = nn.Sequential(
+        self.bloco2 = (nn.Sequential(
 
             # Formato de entrada: f1 x 13 x 13
             # Aplicando convolução 2D sobre as saídas do bloco anterior. Saída: f2 x 13 x 13
@@ -58,7 +60,19 @@ class NeuralNetwork(nn.Module):
 
             # MaxPool2D, reduzindo o tamanho dos tensores de saída. Saída: f2 x 6 x 6
             nn.MaxPool2d(kernel_size=3, stride=2)
-        )
+        ) if n_blocos >= 2 else nn.Identity())
+
+        # Bloco 3 (só existe se num_blocos = 3): convolução f2 -> f2 filtros, ReLU e pooling
+        self.bloco3 = (nn.Sequential(
+            nn.Conv2d(in_channels=f2, out_channels=f2, kernel_size=(3, 3), stride=1, padding=1),
+            nn.ReLU(),
+            nn.MaxPool2d(kernel_size=3, stride=2)
+        ) if n_blocos >= 3 else nn.Identity())
+
+        # Tamanho do vetor que entra na camada densa, calculado passando uma imagem de zeros pelos blocos
+        with torch.no_grad():
+            n_flat = self.bloco3(self.bloco2(self.bloco1(torch.zeros(1, 1, 28, 28)))).numel()
+    
         self.classificador = nn.Sequential(
 
             # Formato de entrada: f2 x 6 x 6
@@ -67,8 +81,7 @@ class NeuralNetwork(nn.Module):
 
             # Camada densa para calcular logits
             # 1ª camada densa (oculta). Saída: n_densa
-            nn.Linear(in_features=f2 * 6 * 6, out_features=n_densa, bias=True), # 6 x 6 depende do kernel/padding/pooling dos blocos (ver comentários acima)
-
+            nn.Linear(in_features=n_flat, out_features=n_densa, bias=True), # n_flat depende de num_blocos, do kernel, do padding e do pooling
             # Função de ativação
             nn.ReLU(),
 
@@ -80,7 +93,8 @@ class NeuralNetwork(nn.Module):
     def forward(self, x):
         saida_bloco1 = self.bloco1(x)
         saida_bloco2 = self.bloco2(saida_bloco1)
-        saida = self.classificador(saida_bloco2)
+        saida_bloco3 = self.bloco3(saida_bloco2)
+        saida = self.classificador(saida_bloco3)
         return saida
 
 # Definindo a rede neural para o HOG
