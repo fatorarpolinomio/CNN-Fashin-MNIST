@@ -88,8 +88,6 @@ T1 muda só o teto de épocas. **A partir de T1, a base passa a ter 20 épocas**
 
 **Escolha da rodada (base da Rodada C):** T7
 
-> Se `filtros_bloco1`, `filtros_bloco2` ou `neuronios_densa` mudarem em relação a 16, 32 e 128, os números de `justificativas - rede neural.md` (1.152 valores no Flatten, cerca de 147 mil pesos, trecho "o valor ainda deve ser confirmado na seção de experimentos") precisam ser atualizados.
-
 #### Rodada C: tamanho do lote (opcional)
 
 | ID | Alteração | Épocas (rodadas / melhor) | Acur. val. | Perda val. | Δ val. (pp) | Acur. teste | Decisão |
@@ -101,7 +99,7 @@ T1 muda só o teto de épocas. **A partir de T1, a base passa a ter 20 épocas**
 
 #### Rodada D: pooling (opcional)
 
-`justificativas - rede neural.md` adota MaxPool 3x3 com stride 2 e cita 2x2 com stride 2 como alternativa comum (resoluções 14x14 e 7x7; Flatten de 32 x 7 x 7 = 1.568). T9 compara as duas.
+`justificativas - rede neural.md` adota MaxPool 3x3 com stride 2 e cita 2x2 com stride 2 como alternativa comum (resoluções 14x14 e 7x7; Flatten de 64 x 7 x 7 = 3.136). T9 compara as duas.
 
 | ID | Alteração | Épocas (rodadas / melhor) | Acur. val. | Perda val. | Δ val. (pp) | Acur. teste | Decisão |
 |----|-----------|---------------------------|------------|------------|-------------|-------------|---------|
