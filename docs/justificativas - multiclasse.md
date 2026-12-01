@@ -74,7 +74,7 @@ T1 muda só o teto de épocas. **A partir de T1, a base passa a ter 20 épocas**
 | ID | Alteração | Épocas (rodadas / melhor) | Acur. val. | Perda val. | Δ val. (pp) | Acur. teste | Decisão | Tempo (s) | Dispositivo |
 |----|-----------|---------------------------|------------|------------|-------------|-------------|---------|---|---|
 | T0 | **Base inicial:** adam, lr 0.001, épocas 10, filtros 16/32, densa 128, lote 64 | 10 / 9 | 91,52% | 0,2344 | (base de T1) | 90,79% | Base | 289,99 | cpu (x86_64) |
-| T1 | **épocas** 10 → 20 | 14 / 11 | 91,84% | 0,2259 | +0,32 | 91,25% | Escolida | 573,59 | cpu (x86_64) |
+| T1 | **épocas** 10 → 20 | 14 / 11 | 91,84% | 0,2259 | +0,32 | 91,25% | Escolhida | 573,59 | cpu (x86_64) |
 | T2 | **lr** 0.001 → 0.003 (épocas 20) | 7 / 4 | 90,85% | 0,2488| -0,99 (vs T1) | 90,56% | Descartada | 197,43 | cpu (x86_64) |
 | T3 | **lr** 0.001 → 0.0003 (épocas 20) | 20 / 18 | 91,15% | 0,2406 | -0,69 (vs T1) | 90,63% | Descartada | 595,59 | cpu (x86_64) |
 | T4 | **otimizador** adam → sgd, com **lr** 0.01 (épocas 20) | 15 / 12 | 91,65% | 0,2365 | -0,19 (vs T1) | 90,91% | Descartada | 449,99 | cpu (x86_64)|
@@ -120,7 +120,7 @@ Esta rodada compara a quantidade de blocos da CNN. Cada bloco ativo contém uma 
 |----|-----------|---------------------------|------------|------------|-------------|-------------|----------|-------------|---------|
 | T7 | **Base:** configuração escolhida, `num_blocos: 2` | 13 / 10 | 92,22% | 0,221 | - | 91,72% | 575,05 | cpu (x86_64) | Base |
 | T10 | **blocos** 2 → 1 | 6 / 3 | 90,91% | 0,2530 | -1,31 | 90,53% | 253,00 | cpu (x86_64) | Descartada |
-| T11 | **blocos** 2 → 3 | 11 / 8 | 91,43% | 0,2348 | -1,31 | 90,90% | 507,41 | cpu (x86_64) | Descartada |
+| T11 | **blocos** 2 → 3 | 11 / 8 | 91,43% | 0,2348 | -0,79 | 90,90% | 507,41 | cpu (x86_64) | Descartada |
 
 **Escolha da rodada:** T7
 
