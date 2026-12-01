@@ -8,7 +8,7 @@ Trabalho de IA 2026 - Objetivo 2 (CNN com Fashion MNIST)
 
 ## Arquitetura da Rede Neural
  
-Os valores de filtros e neurônios abaixo (32, 64 e 128) correspondem à configuração final do `config.yaml` (`modelo.filtros_bloco1`, `modelo.filtros_bloco2` e `modelo.neuronios_densa`). A configuração inicial usava 16 e 32 filtros, e a escolha dos valores finais está em `justificativas - multiclasse.md`. Se esses valores mudarem, os números deste documento devem ser atualizados.
+Os valores de filtros e neurônios abaixo (32, 64 e 128) correspondem à configuração final do `config.yaml` (`modelo.filtros_bloco1`, `modelo.filtros_bloco2` e `modelo.neuronios_densa`). A configuração inicial usava 16 e 32 filtros, e a escolha dos valores finais está em `justificativas - multiclasse.md`. 
  
 ### Fórmulas de dimensão
  
